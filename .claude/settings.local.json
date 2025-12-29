@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\Alec\\\\Dev_Tools\\\\work-in-progress\\\\qa-tools\\\\src\")"
+    ]
+  }
+}

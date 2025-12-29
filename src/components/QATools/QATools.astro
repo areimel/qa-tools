@@ -1,0 +1,30 @@
+---
+// QATools - Main wrapper component
+// Composes all QA toolkit UI components
+
+import OpenButton from './OpenButton/OpenButton.astro';
+import ToolsMenu from './ToolsMenu/ToolsMenu.astro';
+import Modal from './Modal/Modal.astro';
+---
+
+<!-- QA Tools Wrapper -->
+<div class="qa-tools-wrapper" id="qa-tools-wrapper">
+  <OpenButton />
+  <ToolsMenu />
+  <Modal />
+</div>
+
+<style>
+  @import './styles/variables.css';
+
+  .qa-tools-wrapper {
+    /* Container for all QA tool elements - doesn't interfere with page */
+    position: fixed;
+    z-index: 9998;
+    pointer-events: none;
+  }
+
+  .qa-tools-wrapper :global(*) {
+    pointer-events: auto;
+  }
+</style>

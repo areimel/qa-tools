@@ -1,0 +1,46 @@
+/* QA-Tools Design Tokens */
+
+:root {
+  /* Colors */
+  --qa-color-primary: #000000;
+  --qa-color-background: #FFFFFF;
+  --qa-color-accent: #FF6600;
+  --qa-color-accent-hover: #E55A00;
+  --qa-color-border: #333333;
+  --qa-color-overlay: rgba(0, 0, 0, 0.5);
+  --qa-color-muted: #666666;
+
+  /* Typography */
+  --qa-font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro',
+                  Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --qa-font-size-sm: 12px;
+  --qa-font-size-base: 14px;
+  --qa-font-size-lg: 16px;
+  --qa-font-size-xl: 20px;
+
+  /* Spacing */
+  --qa-space-xs: 4px;
+  --qa-space-sm: 8px;
+  --qa-space-md: 16px;
+  --qa-space-lg: 24px;
+  --qa-space-xl: 32px;
+
+  /* Sizing */
+  --qa-button-size: 48px;
+  --qa-sidebar-width: 280px;
+  --qa-modal-width: 500px;
+  --qa-modal-max-height: 80vh;
+  --qa-border-radius: 4px;
+
+  /* Z-Index Layers */
+  --qa-z-button: 9998;
+  --qa-z-sidebar-backdrop: 9999;
+  --qa-z-sidebar: 10000;
+  --qa-z-modal-backdrop: 10001;
+  --qa-z-modal: 10002;
+
+  /* Transitions */
+  --qa-transition-fast: 150ms ease;
+  --qa-transition-normal: 250ms ease;
+  --qa-transition-slow: 350ms ease;
+}

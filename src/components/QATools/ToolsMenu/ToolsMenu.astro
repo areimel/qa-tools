@@ -1,0 +1,88 @@
+---
+// ToolsMenu - Slide-out sidebar containing tool buttons
+---
+
+<!-- Backdrop overlay -->
+<div
+  class="qa-sidebar-backdrop"
+  id="qa-sidebar-backdrop"
+  data-visible="false"
+></div>
+
+<!-- Sidebar container -->
+<aside
+  class="qa-sidebar"
+  id="qa-sidebar"
+  data-open="false"
+  aria-hidden="true"
+  aria-label="QA Tools Menu"
+>
+  <header class="qa-sidebar__header">
+    <h2 class="qa-sidebar__title">QA Tools</h2>
+    <button
+      class="qa-sidebar__close"
+      id="qa-sidebar-close"
+      type="button"
+      aria-label="Close sidebar"
+    >
+      &times;
+    </button>
+  </header>
+
+  <nav class="qa-sidebar__nav">
+    <ul class="qa-sidebar__tools" role="menu">
+      <!-- Tool buttons will be added in Phase 2 -->
+      <li class="qa-sidebar__placeholder">
+        Tools coming in Phase 2...
+      </li>
+    </ul>
+  </nav>
+
+  <footer class="qa-sidebar__footer">
+    <span class="qa-sidebar__version">QA-Tools v0.1.0</span>
+  </footer>
+</aside>
+
+<style>
+  @import '../styles/variables.css';
+  @import './style.css';
+</style>
+
+<script>
+  const sidebar = document.getElementById('qa-sidebar');
+  const backdrop = document.getElementById('qa-sidebar-backdrop');
+  const closeBtn = document.getElementById('qa-sidebar-close');
+
+  function openSidebar() {
+    sidebar?.setAttribute('data-open', 'true');
+    sidebar?.setAttribute('aria-hidden', 'false');
+    backdrop?.setAttribute('data-visible', 'true');
+    document.dispatchEvent(new CustomEvent('qa-tools:sidebar-open'));
+  }
+
+  function closeSidebar() {
+    sidebar?.setAttribute('data-open', 'false');
+    sidebar?.setAttribute('aria-hidden', 'true');
+    backdrop?.setAttribute('data-visible', 'false');
+    document.dispatchEvent(new CustomEvent('qa-tools:sidebar-close'));
+  }
+
+  // Toggle handler
+  document.addEventListener('qa-tools:sidebar-toggle', () => {
+    const isOpen = sidebar?.getAttribute('data-open') === 'true';
+    isOpen ? closeSidebar() : openSidebar();
+  });
+
+  // Close button
+  closeBtn?.addEventListener('click', closeSidebar);
+
+  // Backdrop click closes sidebar
+  backdrop?.addEventListener('click', closeSidebar);
+
+  // Escape key closes sidebar
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar?.getAttribute('data-open') === 'true') {
+      closeSidebar();
+    }
+  });
+</script>

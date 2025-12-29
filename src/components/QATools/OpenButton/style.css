@@ -1,0 +1,43 @@
+.qa-open-button {
+  position: fixed;
+  bottom: var(--qa-space-md);
+  left: var(--qa-space-md);
+  width: var(--qa-button-size);
+  height: var(--qa-button-size);
+  z-index: var(--qa-z-button);
+
+  background: var(--qa-color-primary);
+  color: var(--qa-color-background);
+  border: 2px solid var(--qa-color-accent);
+  border-radius: var(--qa-border-radius);
+
+  font-family: var(--qa-font-mono);
+  font-size: var(--qa-font-size-base);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: all var(--qa-transition-fast);
+}
+
+.qa-open-button:hover {
+  background: var(--qa-color-accent);
+  color: var(--qa-color-primary);
+  border-color: var(--qa-color-accent);
+  transform: scale(1.05);
+}
+
+.qa-open-button:active {
+  transform: scale(0.95);
+}
+
+.qa-open-button:focus {
+  outline: 2px solid var(--qa-color-accent);
+  outline-offset: 2px;
+}
+
+.qa-open-button[aria-expanded="true"] {
+  background: var(--qa-color-accent);
+  color: var(--qa-color-primary);
+}
