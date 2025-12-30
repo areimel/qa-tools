@@ -2,7 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(tree:*)",
-      "Bash(dir /s /b \"C:\\\\Users\\\\Alec\\\\Dev_Tools\\\\work-in-progress\\\\qa-tools\\\\src\")"
+      "Bash(dir /s /b \"C:\\\\Users\\\\Alec\\\\Dev_Tools\\\\work-in-progress\\\\qa-tools\\\\src\")",
+      "WebSearch",
+      "WebFetch(domain:developer.twitter.com)",
+      "WebFetch(domain:ogp.me)",
+      "WebFetch(domain:developer.x.com)",
+      "Bash(pnpm build)"
     ]
   }
 }

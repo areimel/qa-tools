@@ -55,6 +55,33 @@ const { projectLinks = [] } = Astro.props;
           Project Links
         </button>
       </li>
+      <li>
+        <button
+          class="qa-sidebar__tool-btn"
+          type="button"
+          data-tool="seo-checker"
+        >
+          SEO Checker
+        </button>
+      </li>
+      <li>
+        <button
+          class="qa-sidebar__tool-btn"
+          type="button"
+          data-tool="font-checker"
+        >
+          Font Checker
+        </button>
+      </li>
+      <li>
+        <button
+          class="qa-sidebar__tool-btn"
+          type="button"
+          data-tool="color-checker"
+        >
+          Color Checker
+        </button>
+      </li>
     </ul>
   </nav>
 
@@ -71,6 +98,9 @@ const { projectLinks = [] } = Astro.props;
   @import './style.css';
   @import '../tools/ScreenSizeChecker/style.css';
   @import '../tools/ProjectLinks/style.css';
+  @import '../tools/SEOChecker/style.css';
+  @import '../tools/FontChecker/style.css';
+  @import '../tools/ColorChecker/style.css';
 </style>
 
 <script>
@@ -198,6 +228,317 @@ const { projectLinks = [] } = Astro.props;
     `;
   }
 
+  // --- SEO Checker ---
+
+  interface SEOTag {
+    name: string;
+    value: string | null;
+    required: boolean;
+    maxLength?: number;
+  }
+
+  function getSEOTags(): { basic: SEOTag[]; og: SEOTag[]; twitter: SEOTag[] } {
+    const getMetaContent = (selector: string): string | null => {
+      const el = document.querySelector(selector);
+      return el?.getAttribute('content') || null;
+    };
+
+    const basic: SEOTag[] = [
+      { name: 'Title', value: document.querySelector('title')?.textContent || null, required: true, maxLength: 60 },
+      { name: 'Description', value: getMetaContent('meta[name="description"]'), required: true, maxLength: 160 },
+      { name: 'Canonical URL', value: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || null, required: true },
+      { name: 'Robots', value: getMetaContent('meta[name="robots"]'), required: false },
+      { name: 'Viewport', value: getMetaContent('meta[name="viewport"]'), required: true },
+    ];
+
+    const og: SEOTag[] = [
+      { name: 'og:title', value: getMetaContent('meta[property="og:title"]'), required: true },
+      { name: 'og:type', value: getMetaContent('meta[property="og:type"]'), required: true },
+      { name: 'og:image', value: getMetaContent('meta[property="og:image"]'), required: true },
+      { name: 'og:url', value: getMetaContent('meta[property="og:url"]'), required: true },
+      { name: 'og:description', value: getMetaContent('meta[property="og:description"]'), required: false },
+      { name: 'og:site_name', value: getMetaContent('meta[property="og:site_name"]'), required: false },
+    ];
+
+    const twitter: SEOTag[] = [
+      { name: 'twitter:card', value: getMetaContent('meta[name="twitter:card"]'), required: true },
+      { name: 'twitter:title', value: getMetaContent('meta[name="twitter:title"]'), required: false },
+      { name: 'twitter:description', value: getMetaContent('meta[name="twitter:description"]'), required: false },
+      { name: 'twitter:image', value: getMetaContent('meta[name="twitter:image"]'), required: false },
+      { name: 'twitter:site', value: getMetaContent('meta[name="twitter:site"]'), required: false },
+    ];
+
+    return { basic, og, twitter };
+  }
+
+  function renderSEOItem(tag: SEOTag): string {
+    const hasValue = tag.value !== null && tag.value.trim() !== '';
+    const statusClass = hasValue
+      ? 'qa-seo-checker__status--found'
+      : (tag.required ? 'qa-seo-checker__status--missing' : 'qa-seo-checker__status--optional');
+    const statusIcon = hasValue ? '&#10003;' : (tag.required ? '&#10007;' : '&#8211;');
+
+    let charCountHtml = '';
+    if (hasValue && tag.maxLength) {
+      const len = tag.value!.length;
+      const countClass = len > tag.maxLength
+        ? 'qa-seo-checker__char-count--error'
+        : (len > tag.maxLength * 0.9 ? 'qa-seo-checker__char-count--warning' : '');
+      charCountHtml = `<span class="qa-seo-checker__char-count ${countClass}">${len}/${tag.maxLength}</span>`;
+    }
+
+    const valueHtml = hasValue
+      ? `<span class="qa-seo-checker__value">${escapeHtml(tag.value!)}</span>`
+      : `<span class="qa-seo-checker__value qa-seo-checker__value--empty">${tag.required ? 'Missing (required)' : 'Not set'}</span>`;
+
+    return `
+      <div class="qa-seo-checker__item">
+        <span class="qa-seo-checker__status ${statusClass}">${statusIcon}</span>
+        <div class="qa-seo-checker__content">
+          <span class="qa-seo-checker__label">${tag.name}${charCountHtml}</span>
+          ${valueHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(text: string): string {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function generateSEOCheckerContent(): string {
+    const tags = getSEOTags();
+    const allTags = [...tags.basic, ...tags.og, ...tags.twitter];
+    const found = allTags.filter(t => t.value !== null && t.value.trim() !== '').length;
+    const missing = allTags.filter(t => t.required && (t.value === null || t.value.trim() === '')).length;
+
+    const basicHtml = tags.basic.map(renderSEOItem).join('');
+    const ogHtml = tags.og.map(renderSEOItem).join('');
+    const twitterHtml = tags.twitter.map(renderSEOItem).join('');
+
+    return `
+      <div class="qa-seo-checker">
+        <div class="qa-seo-checker__summary">
+          <div class="qa-seo-checker__stat">
+            <span class="qa-seo-checker__stat-value">${found}</span>
+            <span class="qa-seo-checker__stat-label">Found</span>
+          </div>
+          <div class="qa-seo-checker__stat">
+            <span class="qa-seo-checker__stat-value">${missing}</span>
+            <span class="qa-seo-checker__stat-label">Missing</span>
+          </div>
+          <div class="qa-seo-checker__stat">
+            <span class="qa-seo-checker__stat-value">${allTags.length}</span>
+            <span class="qa-seo-checker__stat-label">Total</span>
+          </div>
+        </div>
+
+        <div class="qa-seo-checker__section">
+          <h3 class="qa-seo-checker__section-title">Basic SEO</h3>
+          ${basicHtml}
+        </div>
+
+        <div class="qa-seo-checker__section">
+          <h3 class="qa-seo-checker__section-title">Open Graph</h3>
+          ${ogHtml}
+        </div>
+
+        <div class="qa-seo-checker__section">
+          <h3 class="qa-seo-checker__section-title">Twitter Cards</h3>
+          ${twitterHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Font Checker ---
+
+  function generateFontCheckerContent(): string {
+    const fontMap = new Map<string, number>();
+    const qaWrapper = document.getElementById('qa-tools-wrapper');
+
+    // Scan all elements on the page (excluding QA tools elements)
+    document.querySelectorAll('*').forEach(el => {
+      // Skip elements inside the QA tools wrapper
+      if (qaWrapper?.contains(el)) return;
+
+      const computedStyle = window.getComputedStyle(el);
+      const fontFamily = computedStyle.fontFamily;
+
+      if (fontFamily) {
+        fontMap.set(fontFamily, (fontMap.get(fontFamily) || 0) + 1);
+      }
+    });
+
+    if (fontMap.size === 0) {
+      return `
+        <div class="qa-font-checker">
+          <div class="qa-font-checker__empty">
+            No fonts detected on this page.
+          </div>
+        </div>
+      `;
+    }
+
+    // Sort by usage count (descending)
+    const sortedFonts = Array.from(fontMap.entries())
+      .sort((a, b) => b[1] - a[1]);
+
+    const totalElements = sortedFonts.reduce((sum, [, count]) => sum + count, 0);
+
+    const fontsHtml = sortedFonts.map(([fontFamily, count]) => {
+      // Get the first font in the stack for display
+      const primaryFont = fontFamily.split(',')[0].trim().replace(/["']/g, '');
+
+      return `
+        <li class="qa-font-checker__item">
+          <span class="qa-font-checker__sample" style="font-family: ${fontFamily}">
+            The quick brown fox jumps over the lazy dog
+          </span>
+          <div class="qa-font-checker__details">
+            <span class="qa-font-checker__name">${escapeHtml(primaryFont)}</span>
+            <span class="qa-font-checker__count">${count}</span>
+          </div>
+        </li>
+      `;
+    }).join('');
+
+    return `
+      <div class="qa-font-checker">
+        <div class="qa-font-checker__summary">
+          <div class="qa-font-checker__stat">
+            <span class="qa-font-checker__stat-value">${fontMap.size}</span>
+            <span class="qa-font-checker__stat-label">Fonts</span>
+          </div>
+          <div class="qa-font-checker__stat">
+            <span class="qa-font-checker__stat-value">${totalElements}</span>
+            <span class="qa-font-checker__stat-label">Elements</span>
+          </div>
+        </div>
+        <ul class="qa-font-checker__list">
+          ${fontsHtml}
+        </ul>
+      </div>
+    `;
+  }
+
+  // --- Color Checker ---
+
+  function rgbToHex(rgb: string): string {
+    // Handle rgba format
+    const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!match) return rgb;
+
+    const r = parseInt(match[1], 10);
+    const g = parseInt(match[2], 10);
+    const b = parseInt(match[3], 10);
+    const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+
+    const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+    // Return hex with alpha if not fully opaque
+    if (a < 1) {
+      return `${hex} (${Math.round(a * 100)}%)`;
+    }
+    return hex;
+  }
+
+  function isTransparentColor(rgb: string): boolean {
+    const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!match) return false;
+    const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+    return a === 0;
+  }
+
+  function generateColorCheckerContent(): string {
+    const textColors = new Set<string>();
+    const bgColors = new Set<string>();
+    const qaWrapper = document.getElementById('qa-tools-wrapper');
+
+    // Scan all elements on the page (excluding QA tools elements)
+    document.querySelectorAll('*').forEach(el => {
+      // Skip elements inside the QA tools wrapper
+      if (qaWrapper?.contains(el)) return;
+
+      const computedStyle = window.getComputedStyle(el);
+      const color = computedStyle.color;
+      const bgColor = computedStyle.backgroundColor;
+
+      if (color && !isTransparentColor(color)) {
+        textColors.add(color);
+      }
+      if (bgColor && !isTransparentColor(bgColor)) {
+        bgColors.add(bgColor);
+      }
+    });
+
+    if (textColors.size === 0 && bgColors.size === 0) {
+      return `
+        <div class="qa-color-checker">
+          <div class="qa-color-checker__empty">
+            No colors detected on this page.
+          </div>
+        </div>
+      `;
+    }
+
+    const renderSwatches = (colors: Set<string>): string => {
+      return Array.from(colors).map(color => {
+        const hex = rgbToHex(color);
+        const isTransparent = isTransparentColor(color);
+        const previewClass = isTransparent ? 'qa-color-checker__preview qa-color-checker__preview--transparent' : 'qa-color-checker__preview';
+
+        return `
+          <div class="qa-color-checker__swatch">
+            <div class="${previewClass}" style="background-color: ${color}"></div>
+            <span class="qa-color-checker__value">${hex}</span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    const textSwatchesHtml = textColors.size > 0 ? `
+      <div class="qa-color-checker__section">
+        <h3 class="qa-color-checker__section-title">Text Colors (${textColors.size})</h3>
+        <div class="qa-color-checker__grid">
+          ${renderSwatches(textColors)}
+        </div>
+      </div>
+    ` : '';
+
+    const bgSwatchesHtml = bgColors.size > 0 ? `
+      <div class="qa-color-checker__section">
+        <h3 class="qa-color-checker__section-title">Background Colors (${bgColors.size})</h3>
+        <div class="qa-color-checker__grid">
+          ${renderSwatches(bgColors)}
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      <div class="qa-color-checker">
+        <div class="qa-color-checker__summary">
+          <div class="qa-color-checker__stat">
+            <span class="qa-color-checker__stat-value">${textColors.size}</span>
+            <span class="qa-color-checker__stat-label">Text</span>
+          </div>
+          <div class="qa-color-checker__stat">
+            <span class="qa-color-checker__stat-value">${bgColors.size}</span>
+            <span class="qa-color-checker__stat-label">Background</span>
+          </div>
+          <div class="qa-color-checker__stat">
+            <span class="qa-color-checker__stat-value">${textColors.size + bgColors.size}</span>
+            <span class="qa-color-checker__stat-label">Total</span>
+          </div>
+        </div>
+        ${textSwatchesHtml}
+        ${bgSwatchesHtml}
+      </div>
+    `;
+  }
+
   // --- Tool Button Click Handlers ---
 
   document.querySelectorAll('[data-tool]').forEach(btn => {
@@ -214,6 +555,18 @@ const { projectLinks = [] } = Astro.props;
         case 'project-links':
           title = 'Project Links';
           content = generateProjectLinksContent();
+          break;
+        case 'seo-checker':
+          title = 'SEO Checker';
+          content = generateSEOCheckerContent();
+          break;
+        case 'font-checker':
+          title = 'Font Checker';
+          content = generateFontCheckerContent();
+          break;
+        case 'color-checker':
+          title = 'Color Checker';
+          content = generateColorCheckerContent();
           break;
       }
 
