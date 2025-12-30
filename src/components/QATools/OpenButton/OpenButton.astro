@@ -1,0 +1,34 @@
+---
+// OpenButton - Floating button to toggle the QA Tools sidebar
+---
+
+<button
+  class="qa-open-button"
+  id="qa-open-button"
+  type="button"
+  aria-label="Open QA Tools"
+  aria-expanded="false"
+>
+  QA
+</button>
+
+<style>
+  @import '../styles/variables.css';
+  @import './style.css';
+</style>
+
+<script>
+  const button = document.getElementById('qa-open-button');
+
+  button?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('qa-tools:sidebar-toggle'));
+  });
+
+  document.addEventListener('qa-tools:sidebar-open', () => {
+    button?.setAttribute('aria-expanded', 'true');
+  });
+
+  document.addEventListener('qa-tools:sidebar-close', () => {
+    button?.setAttribute('aria-expanded', 'false');
+  });
+</script>
