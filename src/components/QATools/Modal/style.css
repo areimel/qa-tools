@@ -46,6 +46,11 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
+/* Wide modal variant for tools like ColorChecker */
+.qa-modal--wide {
+  width: var(--qa-modal-width-wide);
+}
+
 /* Hide native dialog backdrop */
 .qa-modal::backdrop {
   display: none;

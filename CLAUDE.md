@@ -80,6 +80,30 @@ Design tokens are defined in `src/components/QATools/styles/variables.css`.
 - **Prototype-first** - Build rough and quick; this is an MVP stage project.
 - **Portability** - Components should be easy to copy into other Astro.js projects.
 
+## Astro Styling Patterns
+
+### Dynamic Content and `is:global`
+
+Astro scopes CSS by default (adds `data-astro-cid-*` attributes to elements and selectors). This means **styles won't apply to dynamically generated HTML** injected via `innerHTML` or similar methods, since that content lacks the scope attributes.
+
+**Solution:** Use `<style is:global>` for styles that need to apply to dynamic content:
+
+```astro
+<style is:global>
+  @import './style.css';
+</style>
+```
+
+**When to use `is:global`:**
+- Component generates HTML dynamically via JavaScript (e.g., `element.innerHTML = content`)
+- Content is injected into the DOM at runtime (e.g., modal content, tool output)
+- Styles need to apply to elements not rendered by Astro at build time
+
+**Example pattern (used by ColorChecker):**
+- Component has a `<script>` that generates HTML and dispatches it via custom event
+- Modal receives the HTML and injects it via `innerHTML`
+- Component uses `<style is:global>` so its CSS applies to the injected content
+
 ## Tool Details
 
 ### ScreenSizeChecker

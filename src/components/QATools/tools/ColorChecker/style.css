@@ -1,82 +1,65 @@
-/* ColorChecker Tool Styles */
+/* ColorChecker Tool Styles - Coolors-style Palette */
 
 .qa-color-checker {
   display: flex;
   flex-direction: column;
-  gap: var(--qa-space-md);
   font-family: var(--qa-font-mono);
-  font-size: var(--qa-font-size-sm);
 }
 
-.qa-color-checker__summary {
+/* Palette container - horizontal strip layout */
+.qa-color-checker__palette {
   display: flex;
-  gap: var(--qa-space-md);
-  padding: var(--qa-space-sm);
-  background: var(--qa-color-primary);
-  color: var(--qa-color-background);
-  border-radius: var(--qa-border-radius);
-}
-
-.qa-color-checker__stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.qa-color-checker__stat-value {
-  font-size: var(--qa-font-size-xl);
-  font-weight: bold;
-}
-
-.qa-color-checker__stat-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.qa-color-checker__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--qa-space-sm);
-}
-
-.qa-color-checker__section-title {
-  font-size: var(--qa-font-size-base);
-  font-weight: 600;
-  color: var(--qa-color-primary);
-  margin: 0;
-  padding-bottom: var(--qa-space-xs);
-  border-bottom: 1px solid var(--qa-color-border);
-}
-
-.qa-color-checker__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: var(--qa-space-sm);
-}
-
-.qa-color-checker__swatch {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--qa-color-border);
+  min-height: 300px;
+  border: 2px solid var(--qa-color-primary);
   border-radius: var(--qa-border-radius);
   overflow: hidden;
 }
 
-.qa-color-checker__preview {
-  height: 48px;
-  /* background-color set dynamically inline */
+/* Individual color strip - equal width, full height */
+.qa-color-checker__strip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 60px;
+  border-right: 1px solid var(--qa-color-border);
 }
 
-.qa-color-checker__value {
-  padding: var(--qa-space-xs);
-  font-size: 10px;
-  text-align: center;
+.qa-color-checker__strip:last-child {
+  border-right: none;
+}
+
+/* Color preview fills most of the strip */
+.qa-color-checker__color {
+  flex: 1;
+  /* background-color set inline */
+}
+
+/* Info section at bottom of strip */
+.qa-color-checker__info {
+  padding: var(--qa-space-sm);
   background: var(--qa-color-background);
-  color: var(--qa-color-primary);
-  word-break: break-all;
+  text-align: center;
+  border-top: 1px solid var(--qa-color-border);
 }
 
+/* Hex code - large and bold */
+.qa-color-checker__hex {
+  font-size: var(--qa-font-size-lg);
+  font-weight: bold;
+  color: var(--qa-color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Color name - smaller, muted */
+.qa-color-checker__name {
+  font-size: 10px;
+  color: var(--qa-color-muted);
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+/* Empty state */
 .qa-color-checker__empty {
   text-align: center;
   padding: var(--qa-space-lg);
@@ -86,8 +69,16 @@
   font-style: italic;
 }
 
-/* For transparent/invisible colors */
-.qa-color-checker__preview--transparent {
+/* Count label */
+.qa-color-checker__count {
+  font-size: var(--qa-font-size-sm);
+  color: var(--qa-color-muted);
+  text-align: center;
+  margin-top: var(--qa-space-sm);
+}
+
+/* For transparent/semi-transparent colors - checkerboard background */
+.qa-color-checker__color--transparent {
   background-image:
     linear-gradient(45deg, #ccc 25%, transparent 25%),
     linear-gradient(-45deg, #ccc 25%, transparent 25%),

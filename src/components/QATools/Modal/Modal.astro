@@ -55,12 +55,28 @@ const { title = 'Tool Output' } = Astro.props;
   const titleEl = document.getElementById('qa-modal-title');
   const contentEl = document.getElementById('qa-modal-content');
 
-  function openModal(title?: string, content?: string) {
+  // Track current modal class for cleanup
+  let currentModalClass = '';
+
+  function openModal(title?: string, content?: string, modalClass?: string) {
     if (title && titleEl) {
       titleEl.textContent = title;
     }
     if (content && contentEl) {
       contentEl.innerHTML = content;
+    }
+
+    // Remove previous modal class if any
+    if (currentModalClass && modal) {
+      modal.classList.remove(currentModalClass);
+    }
+
+    // Apply new modal class if provided
+    if (modalClass && modal) {
+      modal.classList.add(modalClass);
+      currentModalClass = modalClass;
+    } else {
+      currentModalClass = '';
     }
 
     modal?.setAttribute('data-open', 'true');
@@ -73,13 +89,20 @@ const { title = 'Tool Output' } = Astro.props;
     modal?.setAttribute('data-open', 'false');
     modal?.setAttribute('aria-hidden', 'true');
     backdrop?.setAttribute('data-visible', 'false');
+
+    // Clean up modal class on close
+    if (currentModalClass && modal) {
+      modal.classList.remove(currentModalClass);
+      currentModalClass = '';
+    }
+
     document.dispatchEvent(new CustomEvent('qa-tools:modal-closed'));
   }
 
   // Listen for open events
   document.addEventListener('qa-tools:modal-open', ((e: CustomEvent) => {
-    const { title, content } = e.detail || {};
-    openModal(title, content);
+    const { title, content, modalClass } = e.detail || {};
+    openModal(title, content, modalClass);
   }) as EventListener);
 
   // Listen for close events
