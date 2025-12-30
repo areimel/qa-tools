@@ -5,12 +5,18 @@
 import OpenButton from './OpenButton/OpenButton.astro';
 import ToolsMenu from './ToolsMenu/ToolsMenu.astro';
 import Modal from './Modal/Modal.astro';
+
+interface Props {
+  projectLinks?: Array<{ label: string; url: string }>;
+}
+
+const { projectLinks = [] } = Astro.props;
 ---
 
 <!-- QA Tools Wrapper -->
 <div class="qa-tools-wrapper" id="qa-tools-wrapper">
   <OpenButton />
-  <ToolsMenu />
+  <ToolsMenu projectLinks={projectLinks} />
   <Modal />
 </div>
 

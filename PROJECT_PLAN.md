@@ -9,51 +9,51 @@ A phased checklist for building the QA-Tools website toolkit.
 Build the essential UI components that all tools will use.
 
 ### Shared Styles
-- [ ] Create `src/components/QATools/styles/variables.css`
-  - [ ] Define color variables (black, white, orange accent)
-  - [ ] Define typography (monospace font stack)
-  - [ ] Define spacing/sizing tokens
-  - [ ] Define z-index layers for overlay elements
+- [x] Create `src/components/QATools/styles/variables.css`
+  - [x] Define color variables (black, white, orange accent)
+  - [x] Define typography (monospace font stack)
+  - [x] Define spacing/sizing tokens
+  - [x] Define z-index layers for overlay elements
 
 ### OpenButton Component
-- [ ] Implement `src/components/QATools/OpenButton/OpenButton.astro`
-  - [ ] Create floating button element
-  - [ ] Position fixed to lower-left corner
-  - [ ] Add hover/active states
-  - [ ] Add click handler to toggle sidebar
-- [ ] Style in `src/components/QATools/OpenButton/style.css`
-  - [ ] Apply design system (black/white/orange, monospace)
-  - [ ] Add transition animations
+- [x] Implement `src/components/QATools/OpenButton/OpenButton.astro`
+  - [x] Create floating button element
+  - [x] Position fixed to lower-left corner
+  - [x] Add hover/active states
+  - [x] Add click handler to toggle sidebar
+- [x] Style in `src/components/QATools/OpenButton/style.css`
+  - [x] Apply design system (black/white/orange, monospace)
+  - [x] Add transition animations
 
 ### ToolsMenu Component (Sidebar)
-- [ ] Implement `src/components/QATools/ToolsMenu/ToolsMenu.astro`
-  - [ ] Create sidebar container
-  - [ ] Add slide-in animation from left
-  - [ ] Create close button
-  - [ ] Add tool button list structure
-  - [ ] Add backdrop/overlay when open
-- [ ] Style in `src/components/QATools/ToolsMenu/style.css`
-  - [ ] Apply design system
-  - [ ] Style tool buttons
-  - [ ] Add open/closed state transitions
+- [x] Implement `src/components/QATools/ToolsMenu/ToolsMenu.astro`
+  - [x] Create sidebar container
+  - [x] Add slide-in animation from left
+  - [x] Create close button
+  - [x] Add tool button list structure
+  - [x] Add backdrop/overlay when open
+- [x] Style in `src/components/QATools/ToolsMenu/style.css`
+  - [x] Apply design system
+  - [x] Style tool buttons
+  - [x] Add open/closed state transitions
 
 ### Modal Component
-- [ ] Create `src/components/QATools/Modal/` directory
-- [ ] Implement `Modal.astro`
-  - [ ] Create modal container with backdrop
-  - [ ] Add header with title and close button
-  - [ ] Add content slot for tool output
-  - [ ] Add open/close functionality
-- [ ] Create `style.css`
-  - [ ] Center modal on screen
-  - [ ] Apply design system
-  - [ ] Add fade-in animation
+- [x] Create `src/components/QATools/Modal/` directory
+- [x] Implement `Modal.astro`
+  - [x] Create modal container with backdrop
+  - [x] Add header with title and close button
+  - [x] Add content slot for tool output
+  - [x] Add open/close functionality
+- [x] Create `style.css`
+  - [x] Center modal on screen
+  - [x] Apply design system
+  - [x] Add fade-in animation
 
 ### Integration
-- [ ] Create main `QATools.astro` wrapper component
-- [ ] Import and compose OpenButton, ToolsMenu, Modal
-- [ ] Add to `index.astro` for testing
-- [ ] Verify open/close interactions work
+- [x] Create main `QATools.astro` wrapper component
+- [x] Import and compose OpenButton, ToolsMenu, Modal
+- [x] Add to `index.astro` for testing
+- [x] Verify open/close interactions work
 
 ---
 
@@ -62,32 +62,32 @@ Build the essential UI components that all tools will use.
 Start with straightforward tools to validate the architecture.
 
 ### Screen Size Checker
-- [ ] Create `src/components/QATools/tools/ScreenSizeChecker/` directory
-- [ ] Implement `ScreenSizeChecker.astro`
-  - [ ] Display current viewport width
-  - [ ] Display current viewport height
-  - [ ] Add live update on window resize
-  - [ ] Format display (e.g., "1920 x 1080")
-- [ ] Create `style.css`
-  - [ ] Style dimensions display
-  - [ ] Apply monospace font for numbers
+- [x] Create `src/components/QATools/tools/ScreenSizeChecker/` directory
+- [x] Implement `ScreenSizeChecker.astro`
+  - [x] Display current viewport width
+  - [x] Display current viewport height
+  - [x] Add live update on window resize
+  - [x] Format display (e.g., "1920 x 1080")
+- [x] Create `style.css`
+  - [x] Style dimensions display
+  - [x] Apply monospace font for numbers
 
 ### Project Links
-- [ ] Create `src/components/QATools/tools/ProjectLinks/` directory
-- [ ] Implement `ProjectLinks.astro`
-  - [ ] Accept configurable links via props
-  - [ ] Render list of links with labels
-  - [ ] Open links in new tab
-  - [ ] Handle empty/undefined links gracefully
-- [ ] Create `style.css`
-  - [ ] Style link list
-  - [ ] Add hover states
+- [x] Create `src/components/QATools/tools/ProjectLinks/` directory
+- [x] Implement `ProjectLinks.astro`
+  - [x] Accept configurable links via props
+  - [x] Render list of links with labels
+  - [x] Open links in new tab
+  - [x] Handle empty/undefined links gracefully
+- [x] Create `style.css`
+  - [x] Style link list
+  - [x] Add hover states
 
 ### Tool Integration
-- [ ] Add ScreenSizeChecker to ToolsMenu
-- [ ] Add ProjectLinks to ToolsMenu
-- [ ] Wire up tool buttons to display in Modal
-- [ ] Test tool switching
+- [x] Add ScreenSizeChecker to ToolsMenu
+- [x] Add ProjectLinks to ToolsMenu
+- [x] Wire up tool buttons to display in Modal
+- [x] Test tool switching
 
 ---
 
