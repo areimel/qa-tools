@@ -5,8 +5,13 @@
 import OpenButton from './OpenButton/OpenButton.astro';
 import ToolsMenu from './ToolsMenu/ToolsMenu.astro';
 import Modal from './Modal/Modal.astro';
-import ColorChecker from './tools/ColorChecker/ColorChecker.astro';
+
+// Self-contained tool components
+import ScreenSizeChecker from './tools/ScreenSizeChecker/ScreenSizeChecker.astro';
+import ProjectLinks from './tools/ProjectLinks/ProjectLinks.astro';
+import SEOChecker from './tools/SEOChecker/SEOChecker.astro';
 import FontChecker from './tools/FontChecker/FontChecker.astro';
+import ColorChecker from './tools/ColorChecker/ColorChecker.astro';
 
 interface Props {
   projectLinks?: Array<{ label: string; url: string }>;
@@ -20,8 +25,13 @@ const { projectLinks = [] } = Astro.props;
   <OpenButton />
   <ToolsMenu projectLinks={projectLinks} />
   <Modal />
-  <ColorChecker />
+
+  <!-- Self-contained tool components -->
+  <ScreenSizeChecker />
+  <ProjectLinks />
+  <SEOChecker />
   <FontChecker />
+  <ColorChecker />
 </div>
 
 <style>

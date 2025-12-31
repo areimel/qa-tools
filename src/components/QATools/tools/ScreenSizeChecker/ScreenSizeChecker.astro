@@ -1,78 +1,93 @@
 ---
-// ScreenSizeChecker - Displays current viewport dimensions with live updates
+// ScreenSizeChecker Tool
+// Displays current viewport dimensions with live updates
+// Self-contained component following ColorChecker pattern
 ---
 
-<div class="qa-screen-size" id="qa-screen-size">
-  <div class="qa-screen-size__dimensions" id="qa-screen-size-dimensions">
-    -- x --
-  </div>
-  <div class="qa-screen-size__breakpoint" id="qa-screen-size-breakpoint">
-    Loading...
-  </div>
-  <div class="qa-screen-size__details">
-    <div class="qa-screen-size__detail">
-      <span class="qa-screen-size__label">Width:</span>
-      <span class="qa-screen-size__value" id="qa-screen-size-width">--</span>
-    </div>
-    <div class="qa-screen-size__detail">
-      <span class="qa-screen-size__label">Height:</span>
-      <span class="qa-screen-size__value" id="qa-screen-size-height">--</span>
-    </div>
-  </div>
-</div>
-
-<style>
+<style is:global>
   @import '../../styles/variables.css';
   @import './style.css';
 </style>
 
 <script>
-  function updateScreenSize() {
+  // --- Helper Functions ---
+
+  function getBreakpointInfo(width: number): { label: string; class: string } {
+    if (width < 640) {
+      return { label: 'Mobile', class: 'qa-screen-size__breakpoint--mobile' };
+    } else if (width < 1024) {
+      return { label: 'Tablet', class: 'qa-screen-size__breakpoint--tablet' };
+    }
+    return { label: 'Desktop', class: 'qa-screen-size__breakpoint--desktop' };
+  }
+
+  // --- Content Generator ---
+
+  function generateScreenSizeContent(): string {
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const breakpoint = getBreakpointInfo(width);
 
+    return `
+      <div class="qa-screen-size" id="qa-screen-size">
+        <div class="qa-screen-size__dimensions" id="qa-screen-size-dimensions">
+          ${width} x ${height}
+        </div>
+        <div class="qa-screen-size__breakpoint ${breakpoint.class}" id="qa-screen-size-breakpoint">
+          ${breakpoint.label}
+        </div>
+        <div class="qa-screen-size__details">
+          <div class="qa-screen-size__detail">
+            <span class="qa-screen-size__label">Width:</span>
+            <span class="qa-screen-size__value" id="qa-screen-size-width">${width}px</span>
+          </div>
+          <div class="qa-screen-size__detail">
+            <span class="qa-screen-size__label">Height:</span>
+            <span class="qa-screen-size__value" id="qa-screen-size-height">${height}px</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Live Update Handler ---
+
+  function updateScreenSizeInModal() {
     const dimensionsEl = document.getElementById('qa-screen-size-dimensions');
-    const breakpointEl = document.getElementById('qa-screen-size-breakpoint');
+    if (!dimensionsEl) return; // Modal not showing screen size
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const breakpoint = getBreakpointInfo(width);
+
+    dimensionsEl.textContent = `${width} x ${height}`;
+
     const widthEl = document.getElementById('qa-screen-size-width');
     const heightEl = document.getElementById('qa-screen-size-height');
+    const breakpointEl = document.getElementById('qa-screen-size-breakpoint');
 
-    if (dimensionsEl) {
-      dimensionsEl.textContent = `${width} x ${height}`;
-    }
-
-    if (widthEl) {
-      widthEl.textContent = `${width}px`;
-    }
-
-    if (heightEl) {
-      heightEl.textContent = `${height}px`;
-    }
+    if (widthEl) widthEl.textContent = `${width}px`;
+    if (heightEl) heightEl.textContent = `${height}px`;
 
     if (breakpointEl) {
-      // Remove existing breakpoint classes
-      breakpointEl.classList.remove(
-        'qa-screen-size__breakpoint--mobile',
-        'qa-screen-size__breakpoint--tablet',
-        'qa-screen-size__breakpoint--desktop'
-      );
-
-      // Determine breakpoint
-      if (width < 640) {
-        breakpointEl.textContent = 'Mobile';
-        breakpointEl.classList.add('qa-screen-size__breakpoint--mobile');
-      } else if (width < 1024) {
-        breakpointEl.textContent = 'Tablet';
-        breakpointEl.classList.add('qa-screen-size__breakpoint--tablet');
-      } else {
-        breakpointEl.textContent = 'Desktop';
-        breakpointEl.classList.add('qa-screen-size__breakpoint--desktop');
-      }
+      breakpointEl.textContent = breakpoint.label;
+      breakpointEl.className = `qa-screen-size__breakpoint ${breakpoint.class}`;
     }
   }
 
-  // Update on load
-  updateScreenSize();
+  // --- Event Listeners ---
 
-  // Update on resize
-  window.addEventListener('resize', updateScreenSize);
+  document.addEventListener('qa-tools:screen-size-trigger', () => {
+    const content = generateScreenSizeContent();
+    document.dispatchEvent(new CustomEvent('qa-tools:modal-open', {
+      detail: {
+        title: 'Screen Size',
+        content,
+        modalClass: ''
+      }
+    }));
+  });
+
+  // Live update on resize (affects modal if open)
+  window.addEventListener('resize', updateScreenSizeInModal);
 </script>
