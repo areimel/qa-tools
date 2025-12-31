@@ -99,7 +99,6 @@ const { projectLinks = [] } = Astro.props;
   @import '../tools/ScreenSizeChecker/style.css';
   @import '../tools/ProjectLinks/style.css';
   @import '../tools/SEOChecker/style.css';
-  @import '../tools/FontChecker/style.css';
 </style>
 
 <script>
@@ -352,77 +351,6 @@ const { projectLinks = [] } = Astro.props;
     `;
   }
 
-  // --- Font Checker ---
-
-  function generateFontCheckerContent(): string {
-    const fontMap = new Map<string, number>();
-    const qaWrapper = document.getElementById('qa-tools-wrapper');
-
-    // Scan all elements on the page (excluding QA tools elements)
-    document.querySelectorAll('*').forEach(el => {
-      // Skip elements inside the QA tools wrapper
-      if (qaWrapper?.contains(el)) return;
-
-      const computedStyle = window.getComputedStyle(el);
-      const fontFamily = computedStyle.fontFamily;
-
-      if (fontFamily) {
-        fontMap.set(fontFamily, (fontMap.get(fontFamily) || 0) + 1);
-      }
-    });
-
-    if (fontMap.size === 0) {
-      return `
-        <div class="qa-font-checker">
-          <div class="qa-font-checker__empty">
-            No fonts detected on this page.
-          </div>
-        </div>
-      `;
-    }
-
-    // Sort by usage count (descending)
-    const sortedFonts = Array.from(fontMap.entries())
-      .sort((a, b) => b[1] - a[1]);
-
-    const totalElements = sortedFonts.reduce((sum, [, count]) => sum + count, 0);
-
-    const fontsHtml = sortedFonts.map(([fontFamily, count]) => {
-      // Get the first font in the stack for display
-      const primaryFont = fontFamily.split(',')[0].trim().replace(/["']/g, '');
-
-      return `
-        <li class="qa-font-checker__item">
-          <span class="qa-font-checker__sample" style="font-family: ${fontFamily}">
-            The quick brown fox jumps over the lazy dog
-          </span>
-          <div class="qa-font-checker__details">
-            <span class="qa-font-checker__name">${escapeHtml(primaryFont)}</span>
-            <span class="qa-font-checker__count">${count}</span>
-          </div>
-        </li>
-      `;
-    }).join('');
-
-    return `
-      <div class="qa-font-checker">
-        <div class="qa-font-checker__summary">
-          <div class="qa-font-checker__stat">
-            <span class="qa-font-checker__stat-value">${fontMap.size}</span>
-            <span class="qa-font-checker__stat-label">Fonts</span>
-          </div>
-          <div class="qa-font-checker__stat">
-            <span class="qa-font-checker__stat-value">${totalElements}</span>
-            <span class="qa-font-checker__stat-label">Elements</span>
-          </div>
-        </div>
-        <ul class="qa-font-checker__list">
-          ${fontsHtml}
-        </ul>
-      </div>
-    `;
-  }
-
   // --- Tool Button Click Handlers ---
 
   document.querySelectorAll('[data-tool]').forEach(btn => {
@@ -446,9 +374,9 @@ const { projectLinks = [] } = Astro.props;
           content = generateSEOCheckerContent();
           break;
         case 'font-checker':
-          title = 'Font Checker';
-          content = generateFontCheckerContent();
-          break;
+          // Trigger FontChecker component to generate content and open modal
+          document.dispatchEvent(new CustomEvent('qa-tools:font-checker-trigger'));
+          return; // Exit early, FontChecker handles modal-open
         case 'color-checker':
           // Trigger ColorChecker component to generate content and open modal
           document.dispatchEvent(new CustomEvent('qa-tools:color-checker-trigger'));

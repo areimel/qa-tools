@@ -34,52 +34,10 @@
   opacity: 0.8;
 }
 
-.qa-font-checker__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--qa-space-sm);
-}
-
-.qa-font-checker__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--qa-space-xs);
-  padding: var(--qa-space-sm);
-  border: 1px solid var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
-}
-
-.qa-font-checker__sample {
-  font-size: var(--qa-font-size-lg);
-  color: var(--qa-color-primary);
-  /* font-family set dynamically inline */
-}
-
-.qa-font-checker__details {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--qa-space-sm);
-}
-
-.qa-font-checker__name {
-  font-size: var(--qa-font-size-sm);
-  color: var(--qa-color-muted);
-  word-break: break-all;
-  flex: 1;
-}
-
-.qa-font-checker__count {
-  flex-shrink: 0;
-  padding: 2px 6px;
-  font-size: 10px;
-  font-weight: bold;
-  background: var(--qa-color-accent);
-  color: var(--qa-color-background);
-  border-radius: 10px;
+.qa-font-checker__cards {
+  display: grid;
+  gap: var(--qa-space-md);
+  grid-template-columns: 1fr;
 }
 
 .qa-font-checker__empty {

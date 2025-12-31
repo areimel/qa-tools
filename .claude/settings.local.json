@@ -7,7 +7,8 @@
       "WebFetch(domain:developer.twitter.com)",
       "WebFetch(domain:ogp.me)",
       "WebFetch(domain:developer.x.com)",
-      "Bash(pnpm build)"
+      "Bash(pnpm build)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\Alec\\\\Dev_Tools\\\\work-in-progress\\\\qa-tools\\\\src\\\\components\\\\QATools\\\\shared\")"
     ]
   }
 }

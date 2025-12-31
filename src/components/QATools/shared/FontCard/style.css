@@ -1,0 +1,77 @@
+/* FontCard - Reusable font display card component */
+
+.qa-font-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-border-radius);
+  overflow: hidden;
+  transition: border-color var(--qa-transition-fast);
+}
+
+.qa-font-card:hover {
+  border-color: var(--qa-color-accent);
+}
+
+.qa-font-card__sample {
+  padding: var(--qa-space-md);
+  font-size: var(--qa-font-size-lg);
+  color: var(--qa-color-primary);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--qa-color-border);
+  /* font-family set inline dynamically */
+}
+
+.qa-font-card__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--qa-space-sm);
+  background: var(--qa-color-background);
+  gap: var(--qa-space-sm);
+}
+
+.qa-font-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.qa-font-card__name {
+  font-family: var(--qa-font-mono);
+  font-size: var(--qa-font-size-sm);
+  color: var(--qa-color-primary);
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qa-font-card__count {
+  font-family: var(--qa-font-mono);
+  font-size: 10px;
+  color: var(--qa-color-muted);
+}
+
+.qa-font-card__copy {
+  flex-shrink: 0;
+  padding: var(--qa-space-xs) var(--qa-space-sm);
+  font-family: var(--qa-font-mono);
+  font-size: 11px;
+  background: var(--qa-color-primary);
+  color: var(--qa-color-background);
+  border: none;
+  border-radius: var(--qa-border-radius);
+  cursor: pointer;
+  transition: background-color var(--qa-transition-fast);
+}
+
+.qa-font-card__copy:hover {
+  background: var(--qa-color-accent);
+}
+
+.qa-font-card__copy--success {
+  background: #22c55e;
+}

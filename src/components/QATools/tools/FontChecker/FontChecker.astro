@@ -1,14 +1,172 @@
 ---
 // FontChecker Tool
-// Scans the page for font-family usage and displays unique fonts
-// Content is generated dynamically via ToolsMenu.astro
+// Scans the page for font-family usage and displays unique fonts as cards
+// Self-contained component following ColorChecker pattern
 ---
 
-<div class="qa-font-checker">
-  <!-- Content populated dynamically by generateFontCheckerContent() -->
-</div>
-
-<style>
+<style is:global>
   @import '../../styles/variables.css';
   @import './style.css';
+  @import '../../shared/FontCard/style.css';
 </style>
+
+<script>
+  // --- Helper Functions ---
+
+  function escapeHtml(text: string): string {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async function copyToClipboard(text: string, button: HTMLButtonElement): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+      showCopySuccess(button);
+    } catch {
+      // Fallback for older browsers
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showCopySuccess(button);
+    }
+  }
+
+  function showCopySuccess(button: HTMLButtonElement): void {
+    const originalText = button.textContent;
+    button.textContent = 'Copied!';
+    button.classList.add('qa-font-card__copy--success');
+
+    setTimeout(() => {
+      button.textContent = originalText;
+      button.classList.remove('qa-font-card__copy--success');
+    }, 2000);
+  }
+
+  // --- FontCard Generator ---
+
+  interface FontCardData {
+    fontFamily: string;
+    primaryFont: string;
+    usageCount: number;
+  }
+
+  function generateFontCard(data: FontCardData): string {
+    return `
+      <div class="qa-font-card">
+        <div class="qa-font-card__sample" style="font-family: ${data.fontFamily}">
+          The quick brown fox jumps over the lazy dog
+        </div>
+        <div class="qa-font-card__info">
+          <div class="qa-font-card__meta">
+            <span class="qa-font-card__name">${escapeHtml(data.primaryFont)}</span>
+            <span class="qa-font-card__count">${data.usageCount} element${data.usageCount !== 1 ? 's' : ''}</span>
+          </div>
+          <button
+            class="qa-font-card__copy"
+            data-font-family="${escapeHtml(data.fontFamily)}"
+            type="button"
+            aria-label="Copy font-family to clipboard"
+          >
+            Copy font-family
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Content Generator ---
+
+  function generateFontCheckerContent(): string {
+    const fontMap = new Map<string, number>();
+    const qaWrapper = document.getElementById('qa-tools-wrapper');
+
+    // Scan all elements on the page (excluding QA tools elements)
+    document.querySelectorAll('*').forEach(el => {
+      // Skip elements inside the QA tools wrapper
+      if (qaWrapper?.contains(el)) return;
+
+      const computedStyle = window.getComputedStyle(el);
+      const fontFamily = computedStyle.fontFamily;
+
+      if (fontFamily) {
+        fontMap.set(fontFamily, (fontMap.get(fontFamily) || 0) + 1);
+      }
+    });
+
+    if (fontMap.size === 0) {
+      return `
+        <div class="qa-font-checker">
+          <div class="qa-font-checker__empty">
+            No fonts detected on this page.
+          </div>
+        </div>
+      `;
+    }
+
+    // Sort by usage count (descending)
+    const sortedFonts = Array.from(fontMap.entries())
+      .sort((a, b) => b[1] - a[1]);
+
+    const totalElements = sortedFonts.reduce((sum, [, count]) => sum + count, 0);
+
+    const cardsHtml = sortedFonts.map(([fontFamily, count]) => {
+      // Get the first font in the stack for display
+      const primaryFont = fontFamily.split(',')[0].trim().replace(/["']/g, '');
+
+      return generateFontCard({
+        fontFamily,
+        primaryFont,
+        usageCount: count
+      });
+    }).join('');
+
+    return `
+      <div class="qa-font-checker">
+        <div class="qa-font-checker__summary">
+          <div class="qa-font-checker__stat">
+            <span class="qa-font-checker__stat-value">${fontMap.size}</span>
+            <span class="qa-font-checker__stat-label">Fonts</span>
+          </div>
+          <div class="qa-font-checker__stat">
+            <span class="qa-font-checker__stat-value">${totalElements}</span>
+            <span class="qa-font-checker__stat-label">Elements</span>
+          </div>
+        </div>
+        <div class="qa-font-checker__cards">
+          ${cardsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Event Listeners ---
+
+  // Listen for trigger from ToolsMenu
+  document.addEventListener('qa-tools:font-checker-trigger', () => {
+    const content = generateFontCheckerContent();
+    document.dispatchEvent(new CustomEvent('qa-tools:modal-open', {
+      detail: {
+        title: 'Font Checker',
+        content,
+        modalClass: ''
+      }
+    }));
+  });
+
+  // Event delegation for copy buttons (handles dynamically injected content)
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.matches('.qa-font-card__copy')) {
+      const fontFamily = target.getAttribute('data-font-family');
+      if (fontFamily) {
+        copyToClipboard(`font-family: ${fontFamily};`, target as HTMLButtonElement);
+      }
+    }
+  });
+</script>

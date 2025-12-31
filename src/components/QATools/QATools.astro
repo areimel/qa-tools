@@ -6,6 +6,7 @@ import OpenButton from './OpenButton/OpenButton.astro';
 import ToolsMenu from './ToolsMenu/ToolsMenu.astro';
 import Modal from './Modal/Modal.astro';
 import ColorChecker from './tools/ColorChecker/ColorChecker.astro';
+import FontChecker from './tools/FontChecker/FontChecker.astro';
 
 interface Props {
   projectLinks?: Array<{ label: string; url: string }>;
@@ -20,6 +21,7 @@ const { projectLinks = [] } = Astro.props;
   <ToolsMenu projectLinks={projectLinks} />
   <Modal />
   <ColorChecker />
+  <FontChecker />
 </div>
 
 <style>
