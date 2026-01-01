@@ -1,7 +1,7 @@
 ---
 // ProjectLinks Tool
 // Displays configurable list of project-related links
-// Self-contained component following ColorChecker pattern
+// Consumes JSON from lib, handles HTML rendering locally
 //
 // Note: Project links data is read from the JSON script tag
 // embedded by ToolsMenu.astro (id="qa-project-links-data")
@@ -13,26 +13,13 @@
 </style>
 
 <script>
-  // --- Data Access ---
+  import { runTool } from '../../lib/main';
+  import type { ProjectLinksData } from '../../lib/types';
 
-  function getProjectLinks(): Array<{ label: string; url: string }> {
-    const dataEl = document.getElementById('qa-project-links-data');
-    if (dataEl?.textContent) {
-      try {
-        return JSON.parse(dataEl.textContent);
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  }
+  // --- HTML Renderer ---
 
-  // --- Content Generator ---
-
-  function generateProjectLinksContent(): string {
-    const links = getProjectLinks();
-
-    if (links.length === 0) {
+  function renderProjectLinks(data: ProjectLinksData): string {
+    if (data.isEmpty) {
       return `
         <div class="qa-project-links">
           <div class="qa-project-links__empty">
@@ -42,7 +29,9 @@
       `;
     }
 
-    const linksHtml = links.map(link => `
+    const linksHtml = data.links
+      .map(
+        (link) => `
       <li class="qa-project-links__item">
         <a
           class="qa-project-links__link"
@@ -54,7 +43,9 @@
           <span class="qa-project-links__label">${link.label}</span>
         </a>
       </li>
-    `).join('');
+    `
+      )
+      .join('');
 
     return `
       <div class="qa-project-links">
@@ -68,13 +59,29 @@
   // --- Event Listener ---
 
   document.addEventListener('qa-tools:project-links-trigger', () => {
-    const content = generateProjectLinksContent();
-    document.dispatchEvent(new CustomEvent('qa-tools:modal-open', {
-      detail: {
-        title: 'Project Links',
-        content,
-        modalClass: ''
-      }
-    }));
+    const result = runTool<ProjectLinksData>('project-links');
+
+    if (result.success) {
+      const content = renderProjectLinks(result.data);
+      document.dispatchEvent(
+        new CustomEvent('qa-tools:modal-open', {
+          detail: {
+            title: 'Project Links',
+            content,
+            modalClass: '',
+          },
+        })
+      );
+    } else {
+      document.dispatchEvent(
+        new CustomEvent('qa-tools:modal-open', {
+          detail: {
+            title: 'Project Links',
+            content: `<p class="qa-error">Error: ${result.error}</p>`,
+            modalClass: '',
+          },
+        })
+      );
+    }
   });
 </script>

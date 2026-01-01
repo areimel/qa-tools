@@ -1,7 +1,7 @@
 ---
 // ScreenSizeChecker Tool
 // Displays current viewport dimensions with live updates
-// Self-contained component following ColorChecker pattern
+// Consumes JSON from lib, handles HTML rendering locally
 ---
 
 <style is:global>
@@ -10,40 +10,30 @@
 </style>
 
 <script>
-  // --- Helper Functions ---
+  import { runTool } from '../../lib/main';
+  import type { ScreenSizeData, ToolResult } from '../../lib/types';
 
-  function getBreakpointInfo(width: number): { label: string; class: string } {
-    if (width < 640) {
-      return { label: 'Mobile', class: 'qa-screen-size__breakpoint--mobile' };
-    } else if (width < 1024) {
-      return { label: 'Tablet', class: 'qa-screen-size__breakpoint--tablet' };
-    }
-    return { label: 'Desktop', class: 'qa-screen-size__breakpoint--desktop' };
-  }
+  // --- HTML Renderer ---
 
-  // --- Content Generator ---
-
-  function generateScreenSizeContent(): string {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const breakpoint = getBreakpointInfo(width);
+  function renderScreenSize(data: ScreenSizeData): string {
+    const breakpointClass = `qa-screen-size__breakpoint--${data.breakpoint.category}`;
 
     return `
       <div class="qa-screen-size" id="qa-screen-size">
         <div class="qa-screen-size__dimensions" id="qa-screen-size-dimensions">
-          ${width} x ${height}
+          ${data.width} x ${data.height}
         </div>
-        <div class="qa-screen-size__breakpoint ${breakpoint.class}" id="qa-screen-size-breakpoint">
-          ${breakpoint.label}
+        <div class="qa-screen-size__breakpoint ${breakpointClass}" id="qa-screen-size-breakpoint">
+          ${data.breakpoint.label}
         </div>
         <div class="qa-screen-size__details">
           <div class="qa-screen-size__detail">
             <span class="qa-screen-size__label">Width:</span>
-            <span class="qa-screen-size__value" id="qa-screen-size-width">${width}px</span>
+            <span class="qa-screen-size__value" id="qa-screen-size-width">${data.width}px</span>
           </div>
           <div class="qa-screen-size__detail">
             <span class="qa-screen-size__label">Height:</span>
-            <span class="qa-screen-size__value" id="qa-screen-size-height">${height}px</span>
+            <span class="qa-screen-size__value" id="qa-screen-size-height">${data.height}px</span>
           </div>
         </div>
       </div>
@@ -52,40 +42,56 @@
 
   // --- Live Update Handler ---
 
-  function updateScreenSizeInModal() {
+  function updateScreenSizeInModal(): void {
     const dimensionsEl = document.getElementById('qa-screen-size-dimensions');
     if (!dimensionsEl) return; // Modal not showing screen size
 
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const breakpoint = getBreakpointInfo(width);
+    const result = runTool<ScreenSizeData>('screen-size');
+    if (!result.success) return;
 
-    dimensionsEl.textContent = `${width} x ${height}`;
+    const data = result.data;
+    dimensionsEl.textContent = `${data.width} x ${data.height}`;
 
     const widthEl = document.getElementById('qa-screen-size-width');
     const heightEl = document.getElementById('qa-screen-size-height');
     const breakpointEl = document.getElementById('qa-screen-size-breakpoint');
 
-    if (widthEl) widthEl.textContent = `${width}px`;
-    if (heightEl) heightEl.textContent = `${height}px`;
+    if (widthEl) widthEl.textContent = `${data.width}px`;
+    if (heightEl) heightEl.textContent = `${data.height}px`;
 
     if (breakpointEl) {
-      breakpointEl.textContent = breakpoint.label;
-      breakpointEl.className = `qa-screen-size__breakpoint ${breakpoint.class}`;
+      breakpointEl.textContent = data.breakpoint.label;
+      breakpointEl.className = `qa-screen-size__breakpoint qa-screen-size__breakpoint--${data.breakpoint.category}`;
     }
   }
 
   // --- Event Listeners ---
 
   document.addEventListener('qa-tools:screen-size-trigger', () => {
-    const content = generateScreenSizeContent();
-    document.dispatchEvent(new CustomEvent('qa-tools:modal-open', {
-      detail: {
-        title: 'Screen Size',
-        content,
-        modalClass: ''
-      }
-    }));
+    const result = runTool<ScreenSizeData>('screen-size');
+
+    if (result.success) {
+      const content = renderScreenSize(result.data);
+      document.dispatchEvent(
+        new CustomEvent('qa-tools:modal-open', {
+          detail: {
+            title: 'Screen Size',
+            content,
+            modalClass: '',
+          },
+        })
+      );
+    } else {
+      document.dispatchEvent(
+        new CustomEvent('qa-tools:modal-open', {
+          detail: {
+            title: 'Screen Size',
+            content: `<p class="qa-error">Error: ${result.error}</p>`,
+            modalClass: '',
+          },
+        })
+      );
+    }
   });
 
   // Live update on resize (affects modal if open)
