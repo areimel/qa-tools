@@ -40,9 +40,11 @@
 
     return `
       <div class="qa-seo-checker__item">
-        <span class="qa-seo-checker__status ${statusClass}">${statusIcon}</span>
-        <div class="qa-seo-checker__content">
+        <div class="qa-seo-checker__item-header">
+          <span class="qa-seo-checker__status ${statusClass}">${statusIcon}</span>
           <span class="qa-seo-checker__label">${tag.name}${charCountHtml}</span>
+        </div>
+        <div class="qa-seo-checker__content">
           ${valueHtml}
         </div>
       </div>
@@ -55,7 +57,9 @@
         (category) => `
       <div class="qa-seo-checker__section">
         <h3 class="qa-seo-checker__section-title">${category.name}</h3>
-        ${category.tags.map(renderSEOItem).join('')}
+        <div class="qa-seo-checker__section-items">
+          ${category.tags.map(renderSEOItem).join('')}
+        </div>
       </div>
     `
       )

@@ -37,7 +37,19 @@
 .qa-font-checker__cards {
   display: grid;
   gap: var(--qa-space-md);
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 900px) {
+  .qa-font-checker__cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .qa-font-checker__cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 .qa-font-checker__empty {
