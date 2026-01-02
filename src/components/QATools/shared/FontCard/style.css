@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
   overflow: hidden;
   transition: border-color var(--qa-transition-fast);
 }
@@ -63,7 +62,6 @@
   background: var(--qa-color-primary);
   color: var(--qa-color-background);
   border: none;
-  border-radius: var(--qa-border-radius);
   cursor: pointer;
   transition: background-color var(--qa-transition-fast);
 }

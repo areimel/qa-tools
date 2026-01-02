@@ -22,7 +22,6 @@
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 1px;
-  border-radius: var(--qa-border-radius);
   margin-bottom: var(--qa-space-lg);
 }
 
@@ -52,7 +51,6 @@
   justify-content: space-between;
   padding: var(--qa-space-xs) var(--qa-space-sm);
   background: #f5f5f5;
-  border-radius: var(--qa-border-radius);
 }
 
 .qa-screen-size__label {

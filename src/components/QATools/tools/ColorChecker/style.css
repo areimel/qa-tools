@@ -11,7 +11,6 @@
   display: flex;
   min-height: 300px;
   border: 2px solid var(--qa-color-primary);
-  border-radius: var(--qa-border-radius);
   overflow: hidden;
 }
 
@@ -64,7 +63,6 @@
   text-align: center;
   padding: var(--qa-space-lg);
   border: 1px dashed var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
   color: var(--qa-color-muted);
   font-style: italic;
 }

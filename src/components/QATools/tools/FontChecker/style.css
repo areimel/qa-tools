@@ -14,7 +14,6 @@
   padding: var(--qa-space-sm);
   background: var(--qa-color-primary);
   color: var(--qa-color-background);
-  border-radius: var(--qa-border-radius);
 }
 
 .qa-font-checker__stat {
@@ -56,7 +55,6 @@
   text-align: center;
   padding: var(--qa-space-lg);
   border: 1px dashed var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
   color: var(--qa-color-muted);
   font-style: italic;
 }

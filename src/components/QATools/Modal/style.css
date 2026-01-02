@@ -25,7 +25,6 @@
 
   background: var(--qa-color-background);
   border: 2px solid var(--qa-color-primary);
-  border-radius: var(--qa-border-radius);
   padding: 0;
   margin: 0;
 
@@ -80,7 +79,6 @@
   color: var(--qa-color-background);
   width: 28px;
   height: 28px;
-  border-radius: var(--qa-border-radius);
   cursor: pointer;
   font-family: var(--qa-font-mono);
   font-size: var(--qa-font-size-lg);

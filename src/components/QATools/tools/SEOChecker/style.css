@@ -47,7 +47,6 @@
   gap: var(--qa-space-xs);
   padding: var(--qa-space-sm);
   border: 1px solid var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
   transition: border-color var(--qa-transition-fast);
 }
 
@@ -120,7 +119,6 @@
   font-size: 10px;
   background: var(--qa-color-primary);
   color: var(--qa-color-background);
-  border-radius: 2px;
 }
 
 .qa-seo-checker__char-count--warning {
@@ -137,7 +135,6 @@
   padding: var(--qa-space-sm);
   background: var(--qa-color-primary);
   color: var(--qa-color-background);
-  border-radius: var(--qa-border-radius);
   margin-bottom: var(--qa-space-sm);
 }
 

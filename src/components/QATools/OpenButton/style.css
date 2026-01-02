@@ -9,7 +9,6 @@
   background: var(--qa-color-primary);
   color: var(--qa-color-background);
   border: 2px solid var(--qa-color-accent);
-  border-radius: var(--qa-border-radius);
 
   font-family: var(--qa-font-mono);
   font-size: var(--qa-font-size-base);

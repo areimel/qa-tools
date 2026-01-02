@@ -22,7 +22,6 @@
   padding: var(--qa-space-sm) var(--qa-space-md);
   background: var(--qa-color-background);
   border: 1px solid var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
   font-family: var(--qa-font-mono);
   font-size: var(--qa-font-size-base);
   color: var(--qa-color-primary);
@@ -57,5 +56,4 @@
   font-size: var(--qa-font-size-base);
   color: var(--qa-color-muted);
   border: 1px dashed var(--qa-color-border);
-  border-radius: var(--qa-border-radius);
 }

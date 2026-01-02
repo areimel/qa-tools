@@ -31,7 +31,7 @@
   --qa-modal-width: 500px;
   --qa-modal-width-wide: 700px;
   --qa-modal-max-height: 80vh;
-  --qa-border-radius: 4px;
+  --qa-border-radius: 0;
 
   /* Z-Index Layers */
   --qa-z-button: 9998;
