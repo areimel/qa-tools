@@ -85,6 +85,18 @@ const { projectLinks = [] } = Astro.props;
     </ul>
   </nav>
 
+  <div class="qa-sidebar__export">
+    <span class="qa-sidebar__export-label">Export QA Data</span>
+    <div class="qa-sidebar__export-buttons">
+      <button class="qa-sidebar__export-btn" type="button" data-export="copy">
+        Copy
+      </button>
+      <button class="qa-sidebar__export-btn" type="button" data-export="download">
+        Download
+      </button>
+    </div>
+  </div>
+
   <footer class="qa-sidebar__footer">
     <span class="qa-sidebar__version">QA-Tools v0.1.0</span>
   </footer>
@@ -99,6 +111,8 @@ const { projectLinks = [] } = Astro.props;
 </style>
 
 <script>
+  import { runAllTools, copyToClipboard } from '../lib/main';
+
   const sidebar = document.getElementById('qa-sidebar');
   const backdrop = document.getElementById('qa-sidebar-backdrop');
   const closeBtn = document.getElementById('qa-sidebar-close');
@@ -161,6 +175,71 @@ const { projectLinks = [] } = Astro.props;
         case 'color-checker':
           document.dispatchEvent(new CustomEvent('qa-tools:color-checker-trigger'));
           break;
+      }
+    });
+  });
+
+  // --- Export Functions ---
+
+  function collectExportData(): string {
+    const toolsData = runAllTools();
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      pageUrl: window.location.href,
+      userAgent: navigator.userAgent,
+      tools: toolsData,
+    };
+    return JSON.stringify(exportData, null, 2);
+  }
+
+  function formatTimestamp(): string {
+    const now = new Date();
+    return now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  }
+
+  function showButtonFeedback(button: HTMLButtonElement, success: boolean): void {
+    const originalText = button.textContent;
+    const feedbackClass = success ? 'qa-sidebar__export-btn--success' : 'qa-sidebar__export-btn--error';
+
+    button.textContent = success ? 'Done!' : 'Error';
+    button.classList.add(feedbackClass);
+
+    setTimeout(() => {
+      button.textContent = originalText;
+      button.classList.remove(feedbackClass);
+    }, 1500);
+  }
+
+  function downloadAsFile(content: string, filename: string): void {
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  }
+
+  // Export button handlers
+  document.querySelectorAll('[data-export]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const exportType = btn.getAttribute('data-export');
+      const jsonData = collectExportData();
+      const button = btn as HTMLButtonElement;
+
+      if (exportType === 'copy') {
+        const success = await copyToClipboard(jsonData);
+        showButtonFeedback(button, success);
+      } else if (exportType === 'download') {
+        try {
+          const filename = `qa-export-${formatTimestamp()}.txt`;
+          downloadAsFile(jsonData, filename);
+          showButtonFeedback(button, true);
+        } catch {
+          showButtonFeedback(button, false);
+        }
       }
     });
   });
