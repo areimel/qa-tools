@@ -4,14 +4,11 @@
   inset: 0;
   background: var(--qa-color-overlay);
   z-index: var(--qa-z-modal-backdrop);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--qa-transition-normal), visibility var(--qa-transition-normal);
+  display: none;
 }
 
 .qa-modal-backdrop[data-visible="true"] {
-  opacity: 1;
-  visibility: visible;
+  display: block;
 }
 
 /* Modal container */
@@ -19,10 +16,10 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.9);
+  transform: translate(-50%, -50%);
   z-index: var(--qa-z-modal);
 
-  width: var(--qa-modal-width);
+  width: 800px;
   max-width: 90vw;
   max-height: var(--qa-modal-max-height);
 
@@ -32,18 +29,18 @@
   padding: 0;
   margin: 0;
 
-  opacity: 0;
-  visibility: hidden;
-  transition: all var(--qa-transition-normal);
-
-  display: flex;
+  display: none;
   flex-direction: column;
 }
 
 .qa-modal[data-open="true"] {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, -50%) scale(1);
+  display: flex;
+}
+
+@media (max-width: 900px) {
+  .qa-modal {
+    width: 500px;
+  }
 }
 
 /* Wide modal variant for tools like ColorChecker */
